@@ -7,7 +7,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E2A28'/%3E%3Ctext x='16' y='24' font-size='24' text-anchor='middle' fill='%23D4A559' font-family='Georgia,serif' font-weight='600'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#1E2A28">
+<meta name="theme-color" content="#1E2A28" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#282A36" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -31,20 +32,25 @@
     --font-body:'Inter',-apple-system,sans-serif;
     --font-mono:'IBM Plex Mono',monospace;
   }
+  /* Dracula at night — dark mode gets a vibrant purple/pink/cyan palette
+     on the classic Dracula background, instead of the muted earthy dark
+     tones the light theme uses. */
   @media (prefers-color-scheme: dark){
     :root{
-      --ink:#EDEAE0;
-      --paper:#171D1B;
-      --paper-raised:#20302B26;
-      --paper-raised:#20302B;
-      --line:#33403B;
-      --line-soft:#2A342F;
-      --gold:#D4A559;
-      --gold-dark:#E3BC7C;
-      --text:#EDEAE0;
-      --text-muted:#9CA8A1;
-      --danger:#E08076;
-      --success:#7FBF95;
+      --ink:#F8F8F2;
+      --paper:#282A36;
+      --paper-raised:#31333F;
+      --line:#44475A;
+      --line-soft:#3A3D4D;
+      --gold:#FF79C6;
+      --gold-dark:#BD93F9;
+      --text:#F8F8F2;
+      --text-muted:#9FA8C7;
+      --danger:#FF5555;
+      --success:#50FA7B;
+      --accent-cyan:#8BE9FD;
+      --accent-yellow:#F1FA8C;
+      --accent-orange:#FFB86C;
     }
   }
   *{box-sizing:border-box; margin:0; padding:0;}
@@ -117,33 +123,55 @@
     background:var(--ink); color:var(--paper); border:none;
     padding:9px 14px; border-radius:8px; cursor:pointer;
   }
-  @media (prefers-color-scheme: dark){ .btn{background:var(--gold); color:#171D1B;} }
+  @media (prefers-color-scheme: dark){ .btn{background:var(--gold); color:#282A36;} }
   .btn:hover{opacity:.88;}
   .btn.ghost{background:none; border:1px solid var(--line); color:var(--text);}
   .btn.small{padding:5px 10px; font-size:12px;}
   .btn.danger{background:var(--danger); color:#fff;}
   .tx-row{
-    display:flex; align-items:center; gap:12px;
-    padding:10px 4px; border-bottom:1px solid var(--line-soft);
+    display:flex; align-items:center; gap:10px;
+    padding:7px 4px; border-bottom:1px solid var(--line-soft);
   }
   .tx-row:last-child{border-bottom:none;}
-  .dot{width:9px; height:9px; border-radius:50%; flex-shrink:0;}
-  .tx-main{flex:1; min-width:0;}
-  .tx-desc{font-size:14px; font-weight:500;}
-  .tx-meta{font-size:12px; color:var(--text-muted); font-family:var(--font-mono);}
-  .tx-amt{font-family:var(--font-mono); font-size:14px; font-weight:500; white-space:nowrap;}
+  .dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+  .tx-main{flex:1; min-width:0; display:flex; align-items:baseline; gap:6px; flex-wrap:nowrap;}
+  .tx-desc{font-size:13.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex-shrink:1;}
+  .tx-meta{font-size:11px; color:var(--text-muted); font-family:var(--font-mono); white-space:nowrap; flex-shrink:0;}
+  .tx-meta::before{content:'· '; opacity:.7;}
+  .tx-amt{font-family:var(--font-mono); font-size:13.5px; font-weight:500; white-space:nowrap;}
   .tx-amt.expense{color:var(--danger);}
   .tx-amt.income{color:var(--success);}
-  .tx-actions{display:flex; gap:4px; opacity:0; transition:opacity .15s;}
+  .tx-actions{display:flex; gap:2px; opacity:0; transition:opacity .15s;}
   .tx-row:hover .tx-actions{opacity:1;}
   .icon-btn{
-    background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:14px;
-    width:26px; height:26px; border-radius:6px;
+    background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:13px;
+    width:24px; height:24px; border-radius:6px;
   }
   .icon-btn:hover{background:var(--line-soft); color:var(--text);}
+  .tx-filter-row{display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;}
+  .tx-filter-row select{
+    font-family:var(--font-body); font-size:12.5px; color:var(--text);
+    background:var(--paper); border:1px solid var(--line); border-radius:7px;
+    padding:5px 8px;
+  }
+  .tx-filter-row select:focus{outline:none; border-color:var(--gold);}
+  #txFilterTotal{font-size:12px; color:var(--text-muted); font-family:var(--font-mono);}
   .empty{color:var(--text-muted); font-size:13px; padding:20px 4px; text-align:center;}
-  .day-group{margin-bottom:4px;}
-  .day-label{font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 4px 4px; text-transform:uppercase; letter-spacing:.05em;}
+  .day-group{margin-bottom:2px;}
+  .day-label{font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); padding:8px 4px 2px; text-transform:uppercase; letter-spacing:.05em;}
+  /* Compact mode: tighter rows so more transactions fit on screen at once,
+     and touch actions are always visible (there's no hover on mobile). */
+  @media (max-width:600px){
+    .tx-row{padding:5px 2px; gap:8px;}
+    .tx-desc{font-size:13px;}
+    .tx-meta{font-size:10.5px;}
+    .tx-amt{font-size:13px;}
+    .day-label{padding:6px 2px 1px;}
+    .icon-btn{width:22px; height:22px; font-size:12px;}
+  }
+  @media (hover:none){
+    .tx-actions{opacity:.55;}
+  }
   .legend{display:flex; flex-wrap:wrap; gap:8px 14px; margin-top:14px;}
   .legend .item{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted);}
   .budget-bar{height:8px; background:var(--line-soft); border-radius:4px; overflow:hidden; margin:8px 0 4px;}
@@ -218,6 +246,10 @@
         <h2>Transactions
           <button class="btn small" id="addTxBtn">+ Add</button>
         </h2>
+        <div class="tx-filter-row">
+          <select id="txCatFilter"><option value="all">All categories</option></select>
+          <span id="txFilterTotal"></span>
+        </div>
         <div id="txList"></div>
       </div>
     </div>
@@ -412,6 +444,7 @@ viewDate.setDate(1);
 let editingTxId = null;
 let currentType = 'expense';
 let chartInstance = null;
+let categoryFilter = 'all';
 
 const $ = sel => document.querySelector(sel);
 const monthKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -500,18 +533,44 @@ function render(){
     .reduce((s,t) => s + Number(t.amount), 0);
   $('#sumLiving').textContent = fmtMoney(living);
 
+  populateTxCatFilter();
   renderTxList(txs);
   renderChart(txs);
   renderCatList();
   renderBudget(expense);
 }
 
-function renderTxList(txs){
+// Keeps the filter dropdown in sync with the current category list, and
+// restores the previously-selected filter (categoryFilter persists across
+// month navigation, so switching months keeps the same category selected).
+function populateTxCatFilter(){
+  const sel = $('#txCatFilter');
+  const names = data.categories.filter(c=>!c.deleted).map(c=>c.name).sort((a,b)=>a.localeCompare(b));
+  if(!names.includes(categoryFilter)) categoryFilter = 'all';
+  sel.innerHTML = '<option value="all">All categories</option>' +
+    names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  sel.value = categoryFilter;
+}
+
+function renderTxList(allTxs){
   const list = $('#txList');
   list.innerHTML = '';
+  const txs = categoryFilter === 'all' ? allTxs : allTxs.filter(t => t.category === categoryFilter);
+
+  const totalEl = $('#txFilterTotal');
+  if(categoryFilter === 'all'){
+    totalEl.textContent = '';
+  } else {
+    const total = txs.reduce((s,t) => s + (t.type==='expense' ? -Number(t.amount) : Number(t.amount)), 0);
+    totalEl.textContent = `${txs.length} tx · ${fmtMoney(Math.abs(total))}`;
+  }
+
   if(txs.length === 0){
-    list.innerHTML = '<div class="empty-state">No transactions this month yet.<br><button class="btn small" id="emptyAddBtn">+ Add your first transaction</button></div>';
-    $('#emptyAddBtn').onclick = () => openTxModal();
+    list.innerHTML = allTxs.length === 0
+      ? '<div class="empty-state">No transactions this month yet.<br><button class="btn small" id="emptyAddBtn">+ Add your first transaction</button></div>'
+      : '<div class="empty-state">No transactions in this category this month.</div>';
+    const emptyBtn = $('#emptyAddBtn');
+    if(emptyBtn) emptyBtn.onclick = () => openTxModal();
     return;
   }
   const byDate = {};
@@ -533,7 +592,7 @@ function renderTxList(txs){
         <div class="dot" style="background:${cat ? cat.color : '#999'}"></div>
         <div class="tx-main">
           <div class="tx-desc">${escapeHtml(t.description || t.category)}${t.recurring ? ' <span title="Repeats every month" style="opacity:.6;">&#8635;</span>' : ''}</div>
-          <div class="tx-meta">${escapeHtml(t.category)}${t.recurring ? ' · recurring' : ''}</div>
+          <div class="tx-meta">${escapeHtml(t.category)}</div>
         </div>
         <div class="tx-amt ${t.type}">${t.type==='expense'?'−':'+'}${fmtMoney(t.amount)}</div>
         <div class="tx-actions">
@@ -616,6 +675,10 @@ function escapeHtml(s){
 // Month navigation
 $('#prevMonth').onclick = () => { viewDate.setMonth(viewDate.getMonth()-1); render(); };
 $('#nextMonth').onclick = () => { viewDate.setMonth(viewDate.getMonth()+1); render(); };
+
+// Category filter — filters the transaction list only (summary, chart, and
+// budget always reflect the whole month regardless of this filter).
+$('#txCatFilter').onchange = (e) => { categoryFilter = e.target.value; renderTxList(txForMonth()); };
 
 // Transaction modal
 function populateCategorySelect(){
