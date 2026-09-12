@@ -97,7 +97,7 @@
     background:var(--line); border:1px solid var(--line); border-radius:var(--radius);
     overflow:hidden; margin-bottom:20px;
   }
-  @media(min-width:560px){ .summary-strip{ grid-template-columns:repeat(4,1fr); } }
+  @media(min-width:560px){ .summary-strip{ grid-template-columns:repeat(3,1fr); } }
   .summary-strip .cell{
     background:var(--paper-raised); padding:14px 16px;
   }
@@ -220,7 +220,7 @@
 <body>
 <div class="wrap">
   <header class="app-head">
-    <h1>Akeera</h1>
+    <h1>Akeera's ledger</h1>
     <div style="text-align:right;">
       <button class="btn ghost small" id="syncBtn">Sign in to sync</button>
       <div class="tag" id="syncTag" style="margin-top:4px;">local · this device only</div>
@@ -234,7 +234,6 @@
   </div>
 
   <div class="summary-strip">
-    <div class="cell"><div class="label">Income</div><div class="val income" id="sumIncome">₹0</div></div>
     <div class="cell"><div class="label">Expenses</div><div class="val expense" id="sumExpense">₹0</div></div>
     <div class="cell"><div class="label">Surplus</div><div class="val" id="sumSurplus">₹0</div></div>
     <div class="cell"><div class="label">Living expenses</div><div class="val expense" id="sumLiving">₹0</div></div>
@@ -521,7 +520,6 @@ function render(){
   const txs = txForMonth();
   const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
   const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);
-  $('#sumIncome').textContent = fmtMoney(income);
   $('#sumExpense').textContent = fmtMoney(expense);
   const surplus = income - expense;
   const surplusEl = $('#sumSurplus');
