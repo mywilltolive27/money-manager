@@ -444,6 +444,10 @@ let editingTxId = null;
 let currentType = 'expense';
 let chartInstance = null;
 let categoryFilter = 'all';
+// Sentinel filter value for "Living expenses" (all expenses outside
+// NON_LIVING_CATEGORIES); prefixed so it can't collide with a category name.
+const LIVING_FILTER = '__living__';
+const isLivingExpense = t => t.type === 'expense' && !NON_LIVING_CATEGORIES.includes(t.category);
 
 const $ = sel => document.querySelector(sel);
 const monthKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -527,7 +531,7 @@ function render(){
   surplusEl.className = 'val ' + (surplus >= 0 ? 'income' : 'expense');
 
   const living = txs
-    .filter(t => t.type === 'expense' && !NON_LIVING_CATEGORIES.includes(t.category))
+    .filter(isLivingExpense)
     .reduce((s,t) => s + Number(t.amount), 0);
   $('#sumLiving').textContent = fmtMoney(living);
 
@@ -544,8 +548,9 @@ function render(){
 function populateTxCatFilter(){
   const sel = $('#txCatFilter');
   const names = data.categories.filter(c=>!c.deleted).map(c=>c.name).sort((a,b)=>a.localeCompare(b));
-  if(!names.includes(categoryFilter)) categoryFilter = 'all';
+  if(categoryFilter !== LIVING_FILTER && !names.includes(categoryFilter)) categoryFilter = 'all';
   sel.innerHTML = '<option value="all">All categories</option>' +
+    `<option value="${LIVING_FILTER}">Living expenses</option>` +
     names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
   sel.value = categoryFilter;
 }
@@ -553,7 +558,9 @@ function populateTxCatFilter(){
 function renderTxList(allTxs){
   const list = $('#txList');
   list.innerHTML = '';
-  const txs = categoryFilter === 'all' ? allTxs : allTxs.filter(t => t.category === categoryFilter);
+  const txs = categoryFilter === 'all' ? allTxs
+    : categoryFilter === LIVING_FILTER ? allTxs.filter(isLivingExpense)
+    : allTxs.filter(t => t.category === categoryFilter);
 
   const totalEl = $('#txFilterTotal');
   if(categoryFilter === 'all'){
